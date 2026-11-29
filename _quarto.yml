@@ -1,0 +1,35 @@
+project:
+  type: website
+  output-dir: _site
+
+lang: ja
+
+website:
+  title: "シブヤ の研究ノート"
+  description: "ゲーム理論 × AIエージェントの研究ログ"
+  site-url: https://RSBY68.github.io/blog
+  repo-url: https://github.com/RSBY68/blog
+  navbar:
+    right:
+      - about.qmd
+      - icon: github
+        href: https://github.com/RSBY68
+      - icon: rss
+        href: index.xml
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: styles.css
+    toc: true
+    html-math-method: katex      # Zennと同じKaTeXに揃える
+    code-copy: true
+
+# 参考文献：ZoteroのBetter BibTeXがこのファイルを自動で上書きする
+bibliography: references.bib
+link-citations: true
+
+execute:
+  freeze: auto   # コード実行結果を _freeze/ に保存し、CIではPythonを動かさない
