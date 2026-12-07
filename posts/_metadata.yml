@@ -1,5 +1,5 @@
 # posts/ 以下の全記事に共通する設定
-author: "Shibuya"
+author: "Ryo Shibuya"
 freeze: true
 citation: true      # 各記事に「この記事の引用方法」を自動表示（論文から参照されやすくなる）
 title-block-banner: false
