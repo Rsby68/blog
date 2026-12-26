@@ -1,0 +1,14 @@
+---
+title: "Strix Uralensis の研究ノート"
+subtitle: "ゲーム理論 × AIエージェントの研究ログ"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  fields: [date, title, description, categories]
+  date-format: "YYYY.MM.DD"
+  feed: true
+page-layout: full
+title-block-banner: false
+---

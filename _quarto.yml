@@ -1,0 +1,47 @@
+project:
+  type: website
+  output-dir: _site
+
+lang: ja
+
+website:
+  title: "Strix Uralensis の研究ノート"
+  description: "ゲーム理論 × AIエージェントの研究ログ"
+  site-url: https://RSBY68.github.io/blog
+  repo-url: https://github.com/RSBY68/blog
+  favicon: images/owl.svg
+  navbar:
+    logo: images/owl.svg
+    logo-alt: "フクロウのロゴ"
+    right:
+      - about.qmd
+      - icon: github
+        href: https://github.com/RSBY68
+        aria-label: GitHub
+      - icon: rss
+        href: index.xml
+        aria-label: RSS
+  page-footer:
+    left: "© Strix Uralensis"
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme/base.scss, theme/light.scss]
+      dark: [darkly, theme/base.scss, theme/dark.scss]
+    # どの端末でも同じ日本語フォント（Noto Sans JP）で表示する
+    include-in-header:
+      text: |
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+    toc: true
+    html-math-method: katex      # Zennと同じKaTeXに揃える
+    code-copy: true
+
+# 参考文献：ZoteroのBetter BibTeXがこのファイルを自動で上書きする
+bibliography: references.bib
+link-citations: true
+
+execute:
+  freeze: auto   # コード実行結果を _freeze/ に保存し、CIではPythonを動かさない
