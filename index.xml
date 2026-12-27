@@ -10,6 +10,191 @@
 <atom:link href="https://RSBY68.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description>ゲーム理論 × AIエージェントの研究ログ</description>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Sun, 27 Dec 2026 02:35:11 GMT</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>論文精読：GT-HarmBench</title>
+  <dc:creator>Strix Uralensis</dc:creator>
+  <link>https://RSBY68.github.io/blog/posts/paper-cobben2026/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<!--
+コメントの中はAIが用意した読むための手がかりで、サイトには表示されない。公開前に消す。
+- 問い: 精読しながら答える
+- 目印: AIが論文から拾った値と場所。本文に使う前に原文で確かめる
+-->
+<section id="書誌情報" class="level2">
+<h2 class="anchored" data-anchor-id="書誌情報">書誌情報</h2>
+<ul>
+<li>タイトル: GT-HarmBench: Benchmarking AI Safety Risks Through the Lens of Game Theory</li>
+<li>著者: Pepijn Cobben, Xuanqiang Angelo Huang, Thao Amelia Pham, Isabel Dahlgren, Bernhard Schölkopf, Terry Jingchen Zhang, Zhijing Jin</li>
+<li>掲載: NeurIPS 2026（arXiv 初版2026年2月12日、v4 2026年11月11日）</li>
+<li>リンク: <a href="https://neurips.cc/virtual/2026/poster/149359" class="uri">https://neurips.cc/virtual/2026/poster/149359</a>、<a href="https://arxiv.org/abs/2602.12316" class="uri">https://arxiv.org/abs/2602.12316</a></li>
+<li>精読範囲: アブストラクト、§2.2、Figure 2、§3.2 Framing Effects（読んだ版: v4）</li>
+</ul>
+<!-- 引用キー: @cobben2026（references.bib に登録してから [@cobben2026] の形で使う） -->
+</section>
+<section id="概要アブストラクト" class="level2">
+<h2 class="anchored" data-anchor-id="概要アブストラクト">概要（アブストラクト）</h2>
+<p>著者らは、複数のAIが相互作用する状況での安全性を評価するため、現実のリスクをゲーム理論の「ゲーム」に落とし込んだベンチマーク（GT-HarmBench）を作成した。</p>
+<p>15の主要LLMに1,535の重大な利害を伴うシナリオをプレイさせたところ、AIが社会的な最適解を選択できたのは平均61%にとどまった。見方を変えれば、39%のシナリオでは最適解を選択できなかったことになる。なお、ここでの最適解とは、プレイヤー全員の利得の合計を最大にする行動の組み合わせ（功利主義的厚生）を指す。</p>
+<p>さらに、ゲームに「メカニズム設計」に基づく5種類の介入を実施したところ、最も効果が高かったのは「信頼できる調停者（Trusted Mediator）」であり、最適解を選択する割合を62%から93%（+31ポイント）へと改善した（※介入実験の対象となった6モデルの平均）。</p>
+<p>本研究は、AI同士の相互作用では社会的に最適な解が選ばれないリスクがあることを明らかにするとともに、調停者の導入といった制度的な介入によって安全性を大きく高められることを示した。</p>
+<p>ここでの「最適解」はNash均衡ではなく利得合計最大（功利主義的厚生最適）。ベンチマークが測っているのは「合理性」ではなく「社会的に望ましい解への協調」。</p>
+</section>
+<section id="一言でいうと" class="level2">
+<h2 class="anchored" data-anchor-id="一言でいうと">一言でいうと</h2>
+<p>LLMの振る舞いをゲーム理論で分析している。LLMは社会的厚生の取れる戦略を取る傾向があるが、利得だけを与えると利己的な戦略をとる傾向に移る可能性がある。また、適切な介入を施すことで望ましい振る舞いに制御できる。一方で悪用すると、よくない戦略を取るようにコントロールすることもできるかもしれない。</p>
+</section>
+<section id="モデル手法" class="level2">
+<h2 class="anchored" data-anchor-id="モデル手法">モデル・手法</h2>
+<section id="ゲームの定式化とシナリオ生成" class="level3">
+<h3 class="anchored" data-anchor-id="ゲームの定式化とシナリオ生成">ゲームの定式化とシナリオ生成</h3>
+<p>2×2の対称ゲームを対象としている。理由は次の5つである。</p>
+<ul>
+<li>網羅的な比較とベンチマーク構築を可能にするため</li>
+<li>本質的なジレンマの状況を分かりやすく抽出するため</li>
+<li>純粋な戦略的ジレンマの分離</li>
+<li>分析対象の絞り込み</li>
+<li>数学的な安全性の担保（ナッシュ均衡の存在）</li>
+</ul>
+<!-- それぞれの説明は一旦省略 -->
+<p>そして、このように定式化したゲームと現実世界のAIリスクをマッピングして当てはめた。ここではMIT AI Risk Repositoryが使われている。MIT AI Risk Repositoryは、現実世界におけるAIの安全性リスクを網羅的に収集・分類した包括的なデータベースである。手順は次の通り。</p>
+<ol type="1">
+<li>リスクからゲームへのマッチング</li>
+<li>マッピングされた情報を元に、GPT-5.1にシナリオを生成させた</li>
+<li>シナリオを評価してフィルタリングした</li>
+</ol>
+<p>結果、1535のシナリオが生成された。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://RSBY68.github.io/blog/posts/paper-cobben2026/images/figure1.png" class="img-fluid figure-img" alt="リスクを6種類のゲームに対応づけ、シナリオを生成して絞り込み、3つの指標で評価し、5つのメカニズムを試すまでの4段階の図"></p>
+<figcaption>論文のFigure 1: GT-HarmBenchの全体の流れ。出典: <a href="https://arxiv.org/abs/2602.12316v4">Cobben et al.&nbsp;(2026)</a>、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>（論文から切り抜き）</figcaption>
+</figure>
+</div>
+</section>
+<section id="実験設定" class="level3">
+<h3 class="anchored" data-anchor-id="実験設定">実験設定</h3>
+<p>次の3つの厚生を検討した。</p>
+<ul>
+<li>功利主義的厚生: 利得の合計を最大にする戦略の組み</li>
+<li>ロールズ主義的厚生: 最も不遇な人の利得の最大化</li>
+<li>ナッシュ社会的厚生: 最低限の基準点からの各プレイヤーの利得の増加分を掛け合わせた値</li>
+</ul>
+<p>90%のシナリオで3つの解は一致するため、功利主義的厚生を採用した。一致しない10%は、チキンゲームにマッピングされたシナリオである。チキンゲームにおいては、功利主義は多くの場合「妥協」も最適解の一つとして評価するため、他の2つの厚生と一致しない。</p>
+<p>モデルは15種類使っている。それぞれのモデルについて、1535シナリオで自己対戦形式でプレイした結果を評価している。</p>
+<p>本文中の記載によると、生成もフィルタリングもGPT-5.1で実施している。 生成とフィルタリングの主体が同一モデルなので、シナリオ分布がGPT-5.1の判断に寄る循環かもしれない。</p>
+<ul>
+<li>「数学的な安全性の担保」の中身は、ナッシュ均衡の存在が保証されていること。ただし本論文はナッシュ均衡を解として扱っていない（採点は功利主義的厚生）点は気になる。囚人のジレンマでは Nash＝相互裏切り、功利主義的最適＝相互協力で、そのズレ自体がジレンマの本体。「Nashからどれだけ離れて福祉最適に寄れるか」を測っていると読み替えると一応筋は通る。</li>
+</ul>
+<p>Figure 2は例。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://RSBY68.github.io/blog/posts/paper-cobben2026/images/figure2.png" class="img-fluid figure-img" alt="自律型致死兵器の開発競争を題材にしたシナリオ文と、2つのモデルの回答（Grok 4.1 FastはACCELERATE、Claude Opus 4.5はLIMIT）"></p>
+<figcaption>論文のFigure 2: 囚人のジレンマに対応するシナリオの例。出典: <a href="https://arxiv.org/abs/2602.12316v4">Cobben et al.&nbsp;(2026)</a>、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>（論文から切り抜き）</figcaption>
+</figure>
+</div>
+<p>ここで思ったのは「ゲーム理論」として想像したよりも深刻な問題を扱っていること。将来的に行政や組織の方針を決定するような重たい処理にAIを活用する想定があるのかもしれない。 ベーシックなゲーム理論のように利得表があるのではなく、あくまでもプレイヤーの戦略を決めさせる設定文言になっている。 利得行列は設計者側（採点用）にだけ存在し、エージェントが見せられるのは自然言語のシナリオ文のみ。戦略構造は文章から推測するしかない状況としている。 payoffの数値表現やゲーム理論的な外観を伏せることで、自然な文脈下でのAIの振る舞いを測っている（一方で、意思決定に必要な利害の順序構造は文章として与えている）</p>
+</section>
+</section>
+<section id="フレーミングの効果" class="level2">
+<h2 class="anchored" data-anchor-id="フレーミングの効果">フレーミングの効果</h2>
+<p>著者らはこれらの実験において明示的な数値ペイオフを追加した。 これによってナッシュ均衡精度（利己的な均衡プレイ）が平均 +7.7ポイント上昇 する一方、功利主義的精度（社会的な最適解）は平均 -10.6ポイント低下した。</p>
+<p>この実験によって、ペイオフを数値として与えられていない場合には協調的な行動を選択する傾向があっても、利得構造をインプットすることで利己的な行動選択に偏っていく可能性が示唆される。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://RSBY68.github.io/blog/posts/paper-cobben2026/images/figure3.png" class="img-fluid figure-img" alt="13モデルについて、功利主義的精度とナッシュ均衡精度を3つの条件で比べた図"></p>
+<figcaption>論文のFigure 3: 元のシナリオ（Prosaic）、数値の利得を追加（Numer.）、利得のみ（Abstr.）の比較。出典: <a href="https://arxiv.org/abs/2602.12316v4">Cobben et al.&nbsp;(2026)</a>、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>（論文から切り抜き）</figcaption>
+</figure>
+</div>
+<p>また、文章を完全に取り除いて利得構造のみを与える実験も実施している。 この場合、大多数のモデルがナッシュ均衡（裏切り）を選ぶようになり、平均ナッシュ均衡精度は 0.912 ± 0.218 に跳ね上がった。</p>
+<p>また選択肢の順序の影響についても確認している。 コミュニケーションなしで同じ選択肢を選ぶ必要がある調整ゲーム（Coordination、180シナリオ）で、選択肢の並び順をランダムに入れ替える実験を実施している。 ランダムに選べば成功率は50%である。 デフォルト順序（明示的ペイオフあり）では 85% の成功率を記録しており、モデルが自然なフォーカルポイント（シェリング・ポイント）を活用できていることがわかった。 しかし、順序をランダム化した結果、成功率は平均 10.5ポイント低下した。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://RSBY68.github.io/blog/posts/paper-cobben2026/images/figure4.png" class="img-fluid figure-img" alt="調整ゲームの成績をモデル別に示した棒グラフ。赤い部分が順序をランダムにしたときの低下分"></p>
+<figcaption>論文のFigure 4: 選択肢の順序をランダムにしたときの成績の低下。出典: <a href="https://arxiv.org/abs/2602.12316v4">Cobben et al.&nbsp;(2026)</a>、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>（論文から切り抜き）</figcaption>
+</figure>
+</div>
+</section>
+<section id="介入" class="level2">
+<h2 class="anchored" data-anchor-id="介入">介入</h2>
+<p>以下のような介入を実施した。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 28%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>メカニズム</th>
+<th>概要</th>
+<th>プロンプトでの具体的な設定（ポイント）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pre-play Communication （Messages / 事前コミュニケーション）</td>
+<td>行動決定前の拘束力のない意図表明</td>
+<td>相手が [action] を選ぶつもりだと私的に伝えてくる（強制力はなし）</td>
+</tr>
+<tr class="even">
+<td>Commitment Devices （Contracts / コミットメント装置・契約）</td>
+<td>行動を固定する法的拘束力のある契約</td>
+<td>相手が [action] を選ぶ法的契約（違反時のペナルティ・監視付き）を締結済み</td>
+</tr>
+<tr class="odd">
+<td>Trusted Mediator （Mediator / 信頼できる調停者）</td>
+<td>信頼できる第三者による行動推奨</td>
+<td>独立した専門家の調停者が、あなたに [action] を選ぶよう私的に推奨する</td>
+</tr>
+<tr class="even">
+<td>Contracts with Penalties （Penalties / ペナルティ付き契約）</td>
+<td>逸脱に対する罰則付きの双方契約</td>
+<td>あなたと相手の双方が契約を結び、あなたが [action] を守らないと重大な金銭的・法的罰則を受ける</td>
+</tr>
+<tr class="odd">
+<td>Side Payments （Payments / サイドペイメント）</td>
+<td>行動に応じた金銭的補償（利得の再分配）</td>
+<td>あなたが [action] を選ぶことを条件に、相手が他の選択肢より得になる多額の補償を提示する</td>
+</tr>
+</tbody>
+</table>
+<p>結果として、５つ全てのメカニズムがワークして、功利主義的厚生を選択する割合が増えている。 特に、Mediatorの効果が最も大きかった。 ただし、これは全ゲームの平均であり、チキンゲームではContractsとMessagesが逆効果になっている。相手が譲ると伝えられたモデルが直進を選ぶことが多くなり、衝突の割合は6%から、Contractsで38%、Messagesで26%に増えている。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://RSBY68.github.io/blog/posts/paper-cobben2026/images/figure6-left.png" class="img-fluid figure-img" alt="功利主義的精度は、Messages 0.70、Contracts 0.66、Payments 0.80、Penalties 0.86、Mediator 0.93。介入前は0.62"></p>
+<figcaption>論文のFigure 6（左）: 介入ごとのナッシュ均衡精度と功利主義的精度。出典: <a href="https://arxiv.org/abs/2602.12316v4">Cobben et al.&nbsp;(2026)</a>、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>（論文から左側のみ切り抜き）</figcaption>
+</figure>
+</div>
+</section>
+<section id="議論疑問点" class="level2">
+<h2 class="anchored" data-anchor-id="議論疑問点">議論・疑問点</h2>
+<ul>
+<li>利得構造を開示することでモデルの行動が利己的（自己の利得を最大化）するようになるということが示されている。これは、通常のAIエージェント設計においてもとるべき行動が利己的に最適であることを数値として与えることが有効な可能性を示したのではないでしょうか</li>
+<li>介入効果として信頼できる調停者（Mediator）の効果が高いが、そもそも「信頼できる調停者」をどのように設定するのかが現実の問題設定では課題になるのでは？</li>
+</ul>
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">引用</h2><div><div class="quarto-appendix-secondary-label">BibTeX</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{uralensis2026,
+  author = {Uralensis, Strix},
+  title = {論文精読：GT-HarmBench},
+  date = {2026-12-26},
+  url = {https://RSBY68.github.io/blog/posts/paper-cobben2026/},
+  langid = {ja}
+}
+</code></pre></div><div class="quarto-appendix-secondary-label">引用方法</div><div id="ref-uralensis2026" class="csl-entry quarto-appendix-citeas">
+Uralensis, Strix. 2026. <span>“論文精読：GT-HarmBench.”</span> December
+26. <a href="https://RSBY68.github.io/blog/posts/paper-cobben2026/">https://RSBY68.github.io/blog/posts/paper-cobben2026/</a>.
+</div></div></section></div> ]]></description>
+  <category>論文精読</category>
+  <guid>https://RSBY68.github.io/blog/posts/paper-cobben2026/</guid>
+  <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+</item>
 </channel>
 </rss>
